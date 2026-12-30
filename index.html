@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRMNCH &amp; NP Task Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+
+        const CHI_LHW_SUB_CATEGORIES = [
+            'Explanation',
+            'Leave',
+            'Login Enable / Disable Request',
+            'Meetings',
+            'Monthly Progress Report',
+            'NOC for Transfer',
+            'Termination Recommendation',
+            'Training',
+            'UC-Change Request',
+            'Others'
+        ];
+
+        const SHNS_SUB_CATEGORIES = [
+            'Explanation',
+            'Leave',
+            'Meetings',
+            'Monthly Review Meeting',
+            'BAS- Point Change Request',
+            'Enrollment on BAS',
+            'Training',
+            'Others'
+        ];
+
+        const LEAVE_TYPE_OPTIONS = [
+            'Casual Leave',
+            'Medical Leave',
+            'Iddat Leave',
+            'Earned Leave',
+            'Marriage Leave',
+            'Umrah Leave',
+            'Ex-Pakistan Leave',
+            'EOL'
+        ];
+
+        const ESTABLISHMENT_SUB_CATEGORIES = [
+            'Absent Report',
+            'Leave Case',
+            'NOC Issuance',
+            'Official Correspondence',
+            'Poor Performance Report',
+            'Service Book / Verification',
+            'Transfer / Posting',
+            'Visit Report D.C IRMNCH',
+            'Others'
+        ];
+
+        const LOGISTICS_SUB_CATEGORIES = [
+            'Distribution Plan',
+            'New demand Generation',
+            'Stock Positions'
+        ];
+
+        const LOGISTICS_HR_TYPES = [
+            'LHW-CHI Program',
+            'MNHCs',
+            'MNHs',
+            'RHCs',
+            'COW-Program'
+        ];
+
+        const HR_TYPE_MAP = {
+            'Community Health Inspector (CHI) Program': CHI_LHW_SUB_CATEGORIES,
+            'Lady Health Worker (LHW) Program': CHI_LHW_SUB_CATEGORIES,
+            'School Health & Nutrition Supervisor (SH&NS)': SHNS_SUB_CATEGORIES,
+            'Establishment': ESTABLISHMENT_SUB_CATEGORIES,
+            'LHW-CHI Program': LOGISTICS_SUB_CATEGORIES,
+            'MNHCs': LOGISTICS_SUB_CATEGORIES,
+            'MNHs': LOGISTICS_SUB_CATEGORIES,
+            'RHCs': LOGISTICS_SUB_CATEGORIES,
+            'COW-Program': LOGISTICS_SUB_CATEGORIES,
+            'CHI- Program': LOGISTICS_SUB_CATEGORIES,
+            'MNHCs/MNHs/RHCs': LOGISTICS_SUB_CATEGORIES
+        };
+
+        const CATEGORY_MAP = {
+            'Establishment': ESTABLISHMENT_SUB_CATEGORIES,
+            'COW Program': ['Explanation', 'Displeasure', 'Report to C.E.O Office', 'Casual Leave', 'Monthly Location + Staff Plan', 'COW-Orders', 'Meeting', 'Trainings'],
+            'BAS (Biometric Attendance System)': ['Attendance Report', 'Assign Shift', 'Shift Deletion', 'Roster Change', 'Additional / Leave Uploading'],
+            'Logistics/ Medicine Store': LOGISTICS_SUB_CATEGORIES
+        };
+    </script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .banner-gradient {
+            background: linear-gradient(110deg, #065f46 0%, #0f766e 45%, #3730a3 100%);
+        }
+        .modal-header-gradient {
+            background: linear-gradient(110deg, #065f46 0%, #0f766e 48%, #4338ca 100%);
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+        }
+        [dir="rtl"] { font-family: 'Inter', Tahoma, Arial, sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+    <!-- ==================== LOGIN GATE ==================== -->
+    <div id="loginGate" class="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4 relative">
+        <div class="fixed top-4 right-4 flex items-center gap-2 z-20">
+            <button id="loginLangBtn" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                اردو
+            </button>
+            <button id="loginThemeBtn" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Theme">
+                <i data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 p-8 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-24 h-24 mx-auto rounded-2xl bg-[#dff1e3] p-1 border border-emerald-200 shadow-sm flex items-center justify-center overflow-hidden">
+                    <img src="images (1)_2.jpeg" alt="IRMNCH & Nutrition Program Logo" class="w-full h-full object-contain rounded-xl" onerror="this.onerror=null; this.src='https://placehold.co/160x160/dff1e3/0f172a?text=IRMNCH';" />
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight pt-1">Task Management System</h1>
+                <p class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">IRMNCH &amp; NP</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Daily Task Management System. Track Workload. Monitor Performance. Ensure Accountability
+                </p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Username</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="loginUsername" type="text" required placeholder="e.g., admin" class="form-control w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="loginPassword" type="password" required placeholder="••••••••" class="form-control w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+                    </div>
+                </div>
+                <p id="loginError" class="text-xs font-semibold text-rose-600 hidden"></p>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Sign In</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="appShell" class="hidden min-h-screen flex flex-col">
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden"></div>
+
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-200 flex flex-col">
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-[#dff1e3] p-0.5 flex items-center justify-center shrink-0 border border-emerald-200 dark:border-emerald-900/50 overflow-hidden">
+                        <img src="images (1)_2.jpeg" alt="IRMNCH & Nutrition Program Logo" class="w-full h-full object-contain rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/80x80/dff1e3/0f172a?text=IRMNCH';" />
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-sm leading-tight text-slate-900 dark:text-white truncate">Task Management System</p>
+                        <p class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 leading-tight">IRMNCH &amp; NP</p>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400">IRMNCH Daily Portal</p>
+                    </div>
+                </div>
+                <button id="closeSidebarBtn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0" id="sidebarAvatar">A</div>
+                    <div class="min-w-0">
+                        <p id="userDisplayName" class="text-sm font-bold truncate">Admin (IRMNCH &amp; NP)</p>
+                        <span id="userRoleBadge" class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">Admin</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <button id="navDashboardBtn" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                    <span data-i18n="dashboard">Dashboard</span>
+                </button>
+                <button id="navAllTasksBtn" class="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="flex items-center gap-2.5">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        <span data-i18n="allTasks">All Tasks</span>
+                    </span>
+                    <span id="sidebarTaskCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                </button>
+                <button id="navAnalyticsBtn" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>Analytics</span>
+                </button>
+                <button id="navTeamChatBtn" class="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="flex items-center gap-2.5">
+                        <i data-lucide="message-square-more" class="w-4 h-4"></i>
+                        <span>Team Chat</span>
+                    </span>
+                    <span id="sidebarChatCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">0</span>
+                </button>
+                <button id="navManageUsersBtn" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Manage Users</span>
+                </button>
+                <button id="navChangePasswordBtn" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    <span data-i18n="changePassword">Change Password</span>
+                </button>
+                <button id="navLogoutBtn" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 transition-colors mt-1">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span data-i18n="logout">Logout</span>
+                </button>
+            </nav>
+            <div class="p-3 border-t border-slate-100 dark:border-slate-800">
+                <button id="navResetSampleBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Reset Sample Data</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Banner -->
+        <header class="banner-gradient text-white px-4 sm:px-6 py-4 shadow-md">
+            <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#dff1e3] p-1 shadow-lg shrink-0 flex items-center justify-center overflow-hidden">
+                        <img src="images (1)_2.jpeg" alt="IRMNCH & Nutrition Program Logo" class="w-full h-full object-contain rounded-xl" onerror="this.onerror=null; this.src='https://placehold.co/160x160/dff1e3/0f172a?text=IRMNCH';" />
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200">Welcome to</p>
+                        <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">IRMNCH &amp; NP Task Management System</h1>
+                        <p class="text-xs sm:text-sm text-emerald-50/90 mt-0.5">Integrated Reproductive, Maternal, Newborn, Child Health &amp; Nutrition Programme</p>
+                        <p class="text-xs sm:text-sm font-bold text-white mt-0.5">District Health Authority Rahim Yar Khan</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 bg-white/15 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-full self-start sm:self-center">
+                    <i data-lucide="user-circle-2" class="w-5 h-5 text-emerald-200"></i>
+                    <span id="bannerUserName" class="text-xs sm:text-sm font-bold whitespace-nowrap">Admin (IRMNCH &amp; NP)</span>
+                    <span id="bannerUserRole" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-500 text-white">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Action Bar -->
+        <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 sticky top-0 z-30 shadow-sm">
+            <div class="w-full flex flex-wrap items-center justify-between gap-3">
+                <button id="openSidebarBtn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors shrink-0" title="Open Menu">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                </button>
+                <div class="relative flex-1 min-w-[220px]">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="globalSearch" type="text" placeholder="Search Task ID, Name, Assignee..." class="form-control w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <button id="headerAddBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition-colors shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span data-i18n="newTask">New Task</span>
+                    </button>
+                    <button id="exportCsvBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors shrink-0">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span data-i18n="exportCsv">Export CSV</span>
+                    </button>
+                    <button id="headerChatBtn" class="px-4 py-2.5 rounded-xl bg-teal-50 dark:bg-teal-500/15 hover:bg-teal-100 dark:hover:bg-teal-500/25 text-teal-700 dark:text-teal-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors shrink-0" title="Team Discussion">
+                        <i data-lucide="message-square" class="w-4 h-4"></i>
+                        <span>Team Chat</span>
+                    </button>
+                    <div class="relative shrink-0">
+                        <button id="notifBellBtn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors relative" title="Notifications">
+                            <i data-lucide="bell" class="w-4 h-4"></i>
+                            <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+                        </button>
+                        <div id="notifPanel" class="hidden absolute right-0 mt-2 w-80 max-w-[90vw] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden">
+                            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-900 dark:text-white">Assignment Alerts</span>
+                                <button id="markAllReadBtn" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Mark all read</button>
+                            </div>
+                            <div id="notifList" class="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-xs"></div>
+                        </div>
+                    </div>
+                    <button id="langToggleBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition-colors shrink-0">اردو</button>
+                    <button id="themeToggleBtn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors shrink-0" title="Toggle Dark Mode">
+                        <i data-lucide="moon" class="w-4 h-4"></i>
+                    </button>
+                    <button id="logoutBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors shrink-0" title="Logout">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span data-i18n="logout">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MAIN DASHBOARD CONTENT ==================== -->
+        <main class="flex-1 w-full px-4 sm:px-6 py-5 space-y-5">
+            <!-- Header Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white" data-i18n="dashboardOverview">Dashboard Overview</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Live summary of tasks, workload, and category-wise progress</p>
+                </div>
+                <span id="liveClock" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+            </div>
+
+            <!-- Category Tabs -->
+            <div id="tabsContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+
+            <!-- KPI Cards -->
+            <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+
+            <!-- Task-Wise Count Breakdown -->
+            <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="modal-header-gradient text-white px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold tracking-tight">Task-Wise Count (Auto-Calculated)</h3>
+                        <p id="taskWiseSubtitle" class="text-[11px] text-emerald-100">Live count of every task listed under each category. Click any task to filter.</p>
+                    </div>
+                    <span id="taskWiseTotalBadge" class="self-start sm:self-center px-3 py-1 rounded-full bg-white/20 text-white text-xs font-extrabold">0 tasks</span>
+                </div>
+                <div id="taskWiseBreakdownGrid" class="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+            </section>
+
+            <!-- Analytics Charts -->
+            <section id="analyticsSection" class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Analytics &amp; Performance</h3>
+                        <span id="analyticsActiveFilter" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300"></span>
+                    </div>
+                    <button id="resetAnalyticsFilterBtn" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline">Reset Chart Filter</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                        <h4 class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-3">Status Distribution</h4>
+                        <div class="relative h-52"><canvas id="statusChart"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                        <h4 class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-3">Tasks by Category</h4>
+                        <div class="relative h-52"><canvas id="categoryChart"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                        <h4 class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-3">Member Workload</h4>
+                        <div class="relative h-52"><canvas id="workloadChart"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                        <h4 class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-3">Priority Breakdown</h4>
+                        <div class="relative h-52"><canvas id="priorityChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filters & Tasks Table -->
+            <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-800 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">All Tasks</h3>
+                            <span id="tableCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">0 tasks</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="filterExportCsvBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Export CSV</span>
+                            </button>
+                            <button id="clearFiltersBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 text-xs font-bold text-rose-600 dark:text-rose-400">Clear Filters</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                        <input id="filterSearch" type="text" placeholder="Filter by keyword..." class="form-control px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <select id="filterStatus" class="form-control px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <option value="">All Statuses</option>
+                            <option value="To Do">To Do</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                        <select id="filterCategory" class="form-control px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="filterPriority" class="form-control px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <option value="">All Priorities</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <select id="filterAssignedBy" class="form-control px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <option value="">All Assigned By</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
+                            <tr>
+                                <th class="py-3 px-4 font-bold">ID</th>
+                                <th class="py-3 px-4 font-bold">Task Title</th>
+                                <th class="py-3 px-4 font-bold">Category / Task</th>
+                                <th class="py-3 px-4 font-bold">Assigned By</th>
+                                <th class="py-3 px-4 font-bold">Assigned To</th>
+                                <th class="py-3 px-4 font-bold">Priority</th>
+                                <th class="py-3 px-4 font-bold">Due Date</th>
+                                <th class="py-3 px-4 font-bold">Status &amp; Progress</th>
+                                <th class="py-3 px-4 font-bold text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasksTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== ADD / EDIT TASK MODAL ==================== -->
+    <div id="taskModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="modal-header-gradient text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="taskModalTitle" class="text-base font-extrabold">Add New Task</h3>
+                    <p class="text-xs text-emerald-100">Fill in task details and assign to a team member</p>
+                </div>
+                <button id="closeTaskModalBtn" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="taskForm" class="p-6 space-y-4 overflow-y-auto text-xs">
+                <input type="hidden" id="editingTaskId">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Task ID</label>
+                        <input id="fieldTaskId" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Task Title / Name *</label>
+                        <input id="fieldName" type="text" required placeholder="e.g., Prepare Monthly Progress Report" class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Task Category *</label>
+                        <select id="fieldCategory" required class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Task/ HR Type *</label>
+                        <select id="fieldHrType" required class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+                        <input id="fieldHrTypeCustom" type="text" placeholder="Specify HR Type" class="hidden form-control w-full mt-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Task *</label>
+                        <select id="fieldSubCategory" required class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+                        <input id="fieldSubCategoryCustom" type="text" placeholder="Specify Task" class="hidden form-control w-full mt-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    </div>
+                </div>
+                <div id="leaveTypeWrapper" class="hidden">
+                    <label class="block font-bold text-indigo-700 dark:text-indigo-300 mb-1">Leave Type *</label>
+                    <select id="fieldLeaveType" class="form-control w-full px-3 py-2 rounded-xl bg-indigo-50/60 dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700">
+                        <option value="">Please select Leave Type...</option>
+                        <option value="Casual Leave">Casual Leave</option>
+                        <option value="Medical Leave">Medical Leave</option>
+                        <option value="Iddat Leave">Iddat Leave</option>
+                        <option value="Earned Leave">Earned Leave</option>
+                        <option value="Marriage Leave">Marriage Leave</option>
+                        <option value="Umrah Leave">Umrah Leave</option>
+                        <option value="Ex-Pakistan Leave">Ex-Pakistan Leave</option>
+                        <option value="EOL">EOL</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Assigned By *</label>
+                        <select id="fieldAssignedBy" required class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Assigned To *</label>
+                        <select id="fieldAssignedTo" required class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Submitted To</label>
+                        <select id="fieldSubmittedTo" class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Priority *</label>
+                        <select id="fieldPriority" required class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Due Date *</label>
+                        <input id="fieldDueDate" type="date" required class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Due Time</label>
+                        <input id="fieldDueTime" type="time" value="17:00" class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Notes / Remarks</label>
+                    <textarea id="fieldNotes" rows="2" placeholder="Optional details..." class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" id="refreshTaskFormBtn" class="px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">Refresh</button>
+                    <button type="button" id="cancelTaskModalBtn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl modal-header-gradient text-white font-bold shadow-md">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MANAGE USERS MODAL ==================== -->
+    <div id="manageUsersModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="modal-header-gradient text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold">Manage Users / Employees</h3>
+                    <p class="text-xs text-emerald-100">Add, edit, or remove team member accounts</p>
+                </div>
+                <button id="closeManageUsersBtn" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 space-y-5 overflow-y-auto text-xs">
+                <form id="addUserForm" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                    <input type="hidden" id="editingUserOriginalUsername">
+                    <div class="flex items-center justify-between">
+                        <h4 id="userFormHeading" class="font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wide">Add New Employee</h4>
+                        <button type="button" id="cancelEditUserBtn" class="hidden text-rose-600 font-bold hover:underline">Cancel Edit</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="newEmpName" type="text" required placeholder="Full Name (e.g., Mr. Ali Raza)" class="form-control px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                        <input id="newEmpDesignation" type="text" placeholder="Designation (e.g., Data Entry Operator)" class="form-control px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                        <input id="newEmpUsername" type="text" required placeholder="Username (e.g., ali)" class="form-control px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                        <input id="newEmpPassword" type="text" required placeholder="Password (e.g., ali123)" class="form-control px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <select id="newEmpRole" class="form-control px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <option value="Member">Member</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                        <button id="submitUserFormBtn" type="submit" class="px-4 py-2 rounded-xl modal-header-gradient text-white font-bold flex items-center gap-1.5">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                            <span>Add Employee</span>
+                        </button>
+                        <button id="refreshUserFormBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold">Refresh</button>
+                    </div>
+                </form>
+                <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-[10px] uppercase text-slate-500">
+                            <tr>
+                                <th class="py-2.5 px-4 font-bold">Name</th>
+                                <th class="py-2.5 px-4 font-bold">Designation</th>
+                                <th class="py-2.5 px-4 font-bold">Username</th>
+                                <th class="py-2.5 px-4 font-bold">Role</th>
+                                <th class="py-2.5 px-4 font-bold text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manageUsersTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button id="refreshManageUsersBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">Refresh</button>
+                    <button id="closeManageUsersFooterBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TRANSFER TASK MODAL ==================== -->
+    <div id="transferTaskModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="modal-header-gradient text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="arrow-right-left" class="w-5 h-5"></i>
+                    <div>
+                        <h3 class="text-sm font-extrabold">Transfer Task</h3>
+                        <p class="text-[11px] text-emerald-100">Hand over this task to another team member</p>
+                    </div>
+                </div>
+                <button id="closeTransferModalBtn" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="transferTaskForm" class="p-5 space-y-3 text-xs">
+                <input type="hidden" id="transferTaskId">
+                <div id="transferTaskSummary" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1"></div>
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Transfer To *</label>
+                    <select id="transferToSelect" required class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Reason *</label>
+                    <select id="transferReasonPreset" required class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <option value="On Leave">On Leave</option>
+                        <option value="Workload Balancing">Workload Balancing</option>
+                        <option value="Field Visit / Meeting">Field Visit / Meeting</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Additional Notes</label>
+                    <textarea id="transferReasonNotes" rows="2" placeholder="Optional handover instructions..." class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+                </div>
+                <div class="pt-1 flex items-center justify-end gap-2">
+                    <button type="button" id="cancelTransferModalBtn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl modal-header-gradient text-white font-bold shadow-sm">Confirm Transfer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CHANGE PASSWORD MODAL ==================== -->
+    <div id="passwordModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="modal-header-gradient text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="text-sm font-extrabold">Change Password</h3>
+                <button id="closePasswordModalBtn" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="passwordForm" class="p-5 space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">New Password *</label>
+                    <input id="newPasswordInput" type="password" required placeholder="Enter new password" class="form-control w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl modal-header-gradient text-white font-bold">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- Assignment Alert Popup -->
+    <div id="assignmentPopup" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="modal-header-gradient text-white px-5 py-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5"></i></div>
+                <div>
+                    <h3 class="text-sm font-extrabold">Task Assignment Alert</h3>
+                    <p class="text-[11px] text-emerald-100">Notification dispatched to member</p>
+                </div>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+                <p id="assignPopupMessage" class="text-slate-700 dark:text-slate-200 leading-relaxed font-medium"></p>
+                <div id="assignPopupMeta" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1 text-[11px] text-slate-600 dark:text-slate-300"></div>
+                <button id="closeAssignPopupBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Chat & Discussion Modal -->
+    <div id="teamChatModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="modal-header-gradient text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i data-lucide="message-square-more" class="w-5 h-5"></i></div>
+                    <div>
+                        <h3 class="text-base font-extrabold tracking-tight">Team Discussion &amp; Chat</h3>
+                        <p class="text-xs text-emerald-100">Coordinate, ask for help, or discuss tasks with teammates</p>
+                    </div>
+                </div>
+                <button id="closeTeamChatBtn" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="teamChatMessages" class="flex-1 p-5 space-y-4 overflow-y-auto bg-slate-50 dark:bg-slate-950/60 min-h-[280px]"></div>
+            <form id="teamChatForm" class="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2.5">
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="chatRecipientSelect" class="form-control sm:w-48 px-3 py-2 rounded-xl bg-teal-50/70 dark:bg-slate-800 border border-teal-200 dark:border-teal-800 text-xs font-bold text-teal-800 dark:text-teal-300">
+                        <option value="GROUP">Group Chat (All Team)</option>
+                    </select>
+                    <select id="chatTaskRef" class="form-control flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <option value="">General Discussion</option>
+                    </select>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="chatMessageInput" type="text" required placeholder="Type a message for the team..." class="form-control flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[13px]">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl modal-header-gradient text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shrink-0">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        <span>Send</span>
+                    </button>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" id="refreshTeamChatBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Refresh</span>
+                    </button>
+                    <button type="button" id="closeTeamChatFooterBtn" class="px-3.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        <span>Close</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const ASSIGNED_BY_OPTIONS = ['D.C IRMNCH & NP', 'S.O IRMNCH', 'C.E.O Office', 'PMU Punjab Lahore', 'Admin'];
+        const ASSIGNED_TO_OPTIONS = ['Mr. Waqar Khan Niazi', 'Mr. Amjad Ali', 'Mr. Anjum Sarwar', 'Mr. Muhammad Ashfaq Akhtar'];
+        const SUBMITTED_TO_OPTIONS = ['D.C IRMNCH & NP', 'C.E.O Office', 'PMU Punjab Lahore', 'D.O Health'];
+
+        const TAB_THEMES = {
+            'ALL': { en: 'All Tasks', ur: 'تمام ٹاسکس', hex: '#4f46e5', icon: 'layers' },
+            'Establishment': { en: 'Establishment', ur: 'اسٹیبلشمنٹ', hex: '#0d9488', icon: 'building-2' },
+            'COW Program': { en: 'COW Program', ur: 'سی او ڈبلیو پروگرام', hex: '#d97706', icon: 'clipboard-list' },
+            'BAS (Biometric Attendance System)': { en: 'BAS System', ur: 'بائیومیٹرک حاضری', hex: '#7c3aed', icon: 'fingerprint' },
+            'OVERDUE_URGENT': { en: 'Overdue & Urgent', ur: 'تاخیر اور فوری', hex: '#dc2626', icon: 'alert-octagon' }
+        };
+
+        const I18N = {
+            en: { dashboard: 'Dashboard', allTasks: 'All Tasks', newTask: 'New Task', exportCsv: 'Export CSV', changePassword: 'Change Password', logout: 'Logout', dashboardOverview: 'Dashboard Overview', taskCategory: 'Task Category', hrType: 'Task/ HR Type', subCategory: 'Task', pleaseSelect: 'Please select' },
+            ur: { dashboard: 'ڈیش بورڈ', allTasks: 'تمام ٹاسکس', newTask: 'نیا ٹاسک', exportCsv: 'ایکسپورٹ CSV', changePassword: 'پاس ورڈ تبدیل کریں', logout: 'لاگ آؤٹ', dashboardOverview: 'ڈیش بورڈ کا خلاصہ', taskCategory: 'ٹاسک کیٹیگری', hrType: 'ٹاسک / ایچ آر ٹائپ', subCategory: 'ٹاسک', pleaseSelect: 'براہ کرم منتخب کریں' }
+        };
+
+        let currentLang = 'en';
+        let activeTab = 'ALL';
+        let currentUser = null;
+        let chartInstances = {};
+
+        let users = JSON.parse(localStorage.getItem('irmnch_users') || 'null') || [
+            { username: 'admin', password: 'admin123', name: 'Admin (IRMNCH & NP)', role: 'Admin' },
+            { username: 'waqar', password: 'waqar123', name: 'Mr. Waqar Khan Niazi', role: 'Member' },
+            { username: 'amjad', password: 'amjad123', name: 'Mr. Amjad Ali', role: 'Member' },
+            { username: 'anjum', password: 'anjum123', name: 'Mr. Anjum Sarwar', role: 'Member' },
+            { username: 'ashfaq', password: 'ashfaq123', name: 'Mr. Muhammad Ashfaq Akhtar', role: 'Member' }
+        ];
+
+        function offsetDate(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            return d.toISOString().split('T')[0];
+        }
+
+        function defaultTasks() {
+            const now = new Date().toLocaleString();
+            return [
+                { id: 'TSK-1001', name: 'Monthly Leave Verification File', notes: 'Compile approved leaves for Q4.', category: 'Establishment', hrType: 'Establishment', subCategory: 'Leave Case', assignedBy: 'D.C IRMNCH & NP', assignedTo: ASSIGNED_TO_OPTIONS[0], submittedTo: 'D.C IRMNCH & NP', priority: 'High', dueDate: offsetDate(2), dueTime: '17:00', status: 'In Progress', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1002', name: 'Draft Official Letter to PMU Lahore', notes: 'Quarterly payroll release letter.', category: 'Establishment', hrType: 'Establishment', subCategory: 'Official Correspondence', assignedBy: 'PMU Punjab Lahore', assignedTo: ASSIGNED_TO_OPTIONS[2], submittedTo: 'PMU Punjab Lahore', priority: 'Urgent', dueDate: offsetDate(0), dueTime: '17:00', status: 'In Progress', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1003', name: 'Visit Report Compilation — Tehsil Sadiqabad', notes: 'D.C IRMNCH field visit findings.', category: 'Establishment', hrType: 'Community Health Inspector (CHI) Program', subCategory: 'Visit Report D.C IRMNCH', assignedBy: 'D.C IRMNCH & NP', assignedTo: ASSIGNED_TO_OPTIONS[1], submittedTo: 'C.E.O Office', priority: 'Medium', dueDate: offsetDate(-1), dueTime: '17:00', status: 'To Do', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1004', name: 'Service Book Verification Case', notes: 'Verify 5 staff service books.', category: 'Establishment', hrType: 'Establishment', subCategory: 'Service Book / Verification', assignedBy: 'S.O IRMNCH', assignedTo: ASSIGNED_TO_OPTIONS[3], submittedTo: 'D.O Health', priority: 'Low', dueDate: offsetDate(5), dueTime: '17:00', status: 'Completed', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1005', name: 'Monthly Location + Staff Plan Update', notes: 'Update COW field deployment plan.', category: 'COW Program', hrType: 'Community Health Inspector (CHI) Program', subCategory: 'Monthly Location + Staff Plan', assignedBy: 'D.C IRMNCH & NP', assignedTo: ASSIGNED_TO_OPTIONS[0], submittedTo: 'C.E.O Office', priority: 'High', dueDate: offsetDate(1), dueTime: '17:00', status: 'In Progress', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1006', name: 'Issue Explanation Notice (Uninformed Absence)', notes: 'Follow up with COW team.', category: 'COW Program', hrType: 'Lady Health Worker (LHW) Program', subCategory: 'Explanation', assignedBy: 'S.O IRMNCH', assignedTo: ASSIGNED_TO_OPTIONS[1], submittedTo: 'C.E.O Office', priority: 'Urgent', dueDate: offsetDate(-2), dueTime: '17:00', status: 'To Do', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1007', name: 'COW Staff Training Schedule', notes: 'Coordinate district training hall.', category: 'COW Program', hrType: 'Community Health Inspector (CHI) Program', subCategory: 'Trainings', assignedBy: 'PMU Punjab Lahore', assignedTo: ASSIGNED_TO_OPTIONS[2], submittedTo: 'PMU Punjab Lahore', priority: 'Medium', dueDate: offsetDate(4), dueTime: '17:00', status: 'Completed', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1008', name: 'Report to C.E.O Office on Orders', notes: 'Summarize COW-Orders compliance.', category: 'COW Program', hrType: 'Lady Health Worker (LHW) Program', subCategory: 'Report to C.E.O Office', assignedBy: 'C.E.O Office', assignedTo: ASSIGNED_TO_OPTIONS[3], submittedTo: 'C.E.O Office', priority: 'High', dueDate: offsetDate(3), dueTime: '17:00', status: 'To Do', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1009', name: 'Biometric Attendance Report (Weekly)', notes: 'Export BHU attendance summary.', category: 'BAS (Biometric Attendance System)', hrType: 'Establishment', subCategory: 'Attendance Report', assignedBy: 'D.C IRMNCH & NP', assignedTo: ASSIGNED_TO_OPTIONS[0], submittedTo: 'D.C IRMNCH & NP', priority: 'High', dueDate: offsetDate(0), dueTime: '17:00', status: 'Completed', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1010', name: 'Shift Roster Change Request', notes: 'Update night shift assignments.', category: 'BAS (Biometric Attendance System)', hrType: 'Establishment', subCategory: 'Roster Change', assignedBy: 'S.O IRMNCH', assignedTo: ASSIGNED_TO_OPTIONS[1], submittedTo: 'D.O Health', priority: 'Medium', dueDate: offsetDate(2), dueTime: '17:00', status: 'In Progress', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1011', name: 'Additional / Leave Uploading in BAS', notes: 'Upload December medical leaves.', category: 'BAS (Biometric Attendance System)', hrType: 'Community Health Inspector (CHI) Program', subCategory: 'Additional / Leave Uploading', assignedBy: 'Admin', assignedTo: ASSIGNED_TO_OPTIONS[2], submittedTo: 'D.C IRMNCH & NP', priority: 'Urgent', dueDate: offsetDate(-1), dueTime: '17:00', status: 'To Do', history: [{ time: now, by: 'Admin', text: 'Task created.' }] },
+                { id: 'TSK-1012', name: 'Assign New Biometric Shift', notes: 'Map newly joined staff to shifts.', category: 'BAS (Biometric Attendance System)', hrType: 'Lady Health Worker (LHW) Program', subCategory: 'Assign Shift', assignedBy: 'D.C IRMNCH & NP', assignedTo: ASSIGNED_TO_OPTIONS[3], submittedTo: 'C.E.O Office', priority: 'Low', dueDate: offsetDate(6), dueTime: '17:00', status: 'Completed', history: [{ time: now, by: 'Admin', text: 'Task created.' }] }
+            ];
+        }
+
+        let tasks = JSON.parse(localStorage.getItem('irmnch_tasks') || 'null') || defaultTasks();
+        let notifications = JSON.parse(localStorage.getItem('irmnch_notifications') || '[]');
+        let teamMessages = JSON.parse(localStorage.getItem('irmnch_team_chat') || '[]');
+
+        function saveState() {
+            localStorage.setItem('irmnch_tasks', JSON.stringify(tasks));
+            localStorage.setItem('irmnch_users', JSON.stringify(users));
+            localStorage.setItem('irmnch_notifications', JSON.stringify(notifications));
+            localStorage.setItem('irmnch_team_chat', JSON.stringify(teamMessages));
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notifList');
+            const badge = document.getElementById('notifBadge');
+            const unreadCount = notifications.filter(n => !n.read).length;
+            if (badge) {
+                badge.textContent = unreadCount;
+                badge.classList.toggle('hidden', unreadCount === 0);
+            }
+            if (!list) return;
+            if (!notifications.length) {
+                list.innerHTML = '<div class="p-4 text-center text-slate-400">No alerts yet.</div>';
+                return;
+            }
+            list.innerHTML = notifications.slice(0, 20).map(n => `
+                <div class="p-3 ${n.read ? 'opacity-70' : 'bg-indigo-50/40 dark:bg-indigo-500/10'}">
+                    <p class="font-bold text-slate-800 dark:text-slate-100">${n.title || 'Task Update'}</p>
+                    <p class="text-slate-600 dark:text-slate-300 mt-0.5">${n.message || ''}</p>
+                    <p class="text-[10px] text-slate-400 mt-1">${n.time || ''}</p>
+                </div>
+            `).join('');
+        }
+
+        function showAssignmentPopup(task, isTransfer = false) {
+            const popup = document.getElementById('assignmentPopup');
+            const msg = document.getElementById('assignPopupMessage');
+            const meta = document.getElementById('assignPopupMeta');
+            if (!popup || !msg || !meta) return;
+            msg.textContent = isTransfer
+                ? `Task ${task.id} has been transferred to ${task.assignedTo}.`
+                : `Task ${task.id} has been assigned to ${task.assignedTo}.`;
+            meta.innerHTML = `
+                <div><strong>Title:</strong> ${task.name}</div>
+                <div><strong>Category:</strong> ${task.category}</div>
+                <div><strong>Priority:</strong> ${task.priority}</div>
+                <div><strong>Due Date:</strong> ${task.dueDate}</div>
+            `;
+            popup.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderTeamChat() {
+            const container = document.getElementById('teamChatMessages');
+            const refSelect = document.getElementById('chatTaskRef');
+            const recipientSelect = document.getElementById('chatRecipientSelect');
+            const countBadge = document.getElementById('sidebarChatCount');
+            if (countBadge) countBadge.textContent = teamMessages.length;
+
+            if (recipientSelect) {
+                const curRecipient = recipientSelect.value || 'GROUP';
+                const allChatUsers = Array.from(new Set([...users.map(u => u.name), ...ASSIGNED_TO_OPTIONS]));
+                const members = allChatUsers.filter(n => !currentUser || n !== currentUser.name);
+                recipientSelect.innerHTML = `<option value="GROUP">Group Chat (All Team)</option>` +
+                    members.map(m => `<option value="${m}">Direct: ${m}</option>`).join('');
+                recipientSelect.value = (curRecipient === 'GROUP' || members.includes(curRecipient)) ? curRecipient : 'GROUP';
+            }
+
+            if (refSelect) {
+                const cur = refSelect.value;
+                refSelect.innerHTML = '<option value="">General Discussion</option>' + tasks.map(t => `<option value="${t.id}">${t.id} — ${t.name.slice(0, 26)}</option>`).join('');
+                refSelect.value = cur;
+            }
+            if (!container) return;
+
+            const activeRecipient = recipientSelect?.value || 'GROUP';
+            const myName = currentUser ? currentUser.name : '';
+            const visibleMessages = teamMessages.filter(m => {
+                const to = m.recipient || 'GROUP';
+                if (activeRecipient === 'GROUP') return to === 'GROUP';
+                return (m.sender === myName && to === activeRecipient) || (m.sender === activeRecipient && to === myName);
+            });
+
+            if (!visibleMessages.length) {
+                container.innerHTML = `<div class="py-12 text-center text-[13px] font-medium text-slate-400">${activeRecipient === 'GROUP' ? 'No group messages yet. Start a discussion with your team!' : `No direct messages with ${activeRecipient} yet.`}</div>`;
+                return;
+            }
+            container.innerHTML = visibleMessages.map(m => {
+                const isMe = currentUser && m.sender === currentUser.name;
+                const to = m.recipient || 'GROUP';
+                return `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[78%] px-4 py-3 shadow-sm ${isMe ? 'bg-indigo-600 text-white rounded-2xl rounded-tr-sm' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl rounded-tl-sm'}">
+                            <div class="flex items-center justify-between gap-3 mb-1.5 flex-wrap">
+                                <span class="text-[11px] font-semibold tracking-wide ${isMe ? 'text-indigo-100' : 'text-teal-700 dark:text-teal-400'}">${m.sender}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${isMe ? 'bg-white/15 text-indigo-50' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${to === 'GROUP' ? 'Group' : `To: ${to}`}</span>
+                                    ${m.taskId ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${isMe ? 'bg-white/20 text-white' : 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300'}">${m.taskId}</span>` : ''}
+                                </div>
+                            </div>
+                            <p class="text-[13.5px] font-normal leading-6 tracking-[0.005em] whitespace-pre-wrap break-words">${m.text}</p>
+                            <p class="text-[10.5px] font-normal mt-1.5 ${isMe ? 'text-indigo-200/90 text-right' : 'text-slate-400 dark:text-slate-500 text-right'}">${m.time}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function openTransferModal(task) {
+            const modal = document.getElementById('transferTaskModal');
+            const summary = document.getElementById('transferTaskSummary');
+            const sel = document.getElementById('transferToSelect');
+            if (!modal || !summary || !sel) return;
+            document.getElementById('transferTaskId').value = task.id;
+            summary.innerHTML = `<p><strong>${task.id}:</strong> ${task.name}</p><p class="text-[11px] text-slate-500 dark:text-slate-400">Currently assigned to: <strong>${task.assignedTo}</strong></p>`;
+            const options = getAssignedToOptions().filter(name => name !== task.assignedTo);
+            sel.innerHTML = placeholderOption() + options.map(n => `<option value="${n}">${n}</option>`).join('');
+            document.getElementById('transferReasonNotes').value = '';
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function getAssignedToOptions() {
+            const userNames = users.filter(u => u.username.toLowerCase() !== 'admin').map(u => u.name);
+            return Array.from(new Set([...ASSIGNED_TO_OPTIONS, ...userNames]));
+        }
+
+        function placeholderOption() {
+            return `<option value="">${I18N[currentLang]?.pleaseSelect || 'Please select'}...</option>`;
+        }
+
+        function updateHrTypeDropdown(selectedVal = '') {
+            const cat = document.getElementById('fieldCategory')?.value;
+            const hrSelect = document.getElementById('fieldHrType');
+            const hrCustom = document.getElementById('fieldHrTypeCustom');
+            if (!hrSelect) return;
+
+            const logisticsOnlyTypes = ['LHW-CHI Program', 'MNHCs', 'MNHs', 'RHCs', 'COW-Program', 'CHI- Program', 'MNHCs/MNHs/RHCs'];
+            const options = cat === 'Logistics/ Medicine Store'
+                ? LOGISTICS_HR_TYPES
+                : Object.keys(HR_TYPE_MAP).filter(k => !logisticsOnlyTypes.includes(k));
+
+            hrSelect.innerHTML = placeholderOption() + options.map(h => `<option value="${h}">${h}</option>`).join('') + `<option value="Other">Other</option>`;
+            if (selectedVal) {
+                if (options.includes(selectedVal)) {
+                    hrSelect.value = selectedVal;
+                    if (hrCustom) hrCustom.classList.add('hidden');
+                } else {
+                    hrSelect.value = 'Other';
+                    if (hrCustom) { hrCustom.value = selectedVal; hrCustom.classList.remove('hidden'); }
+                }
+            } else if (hrCustom) {
+                hrCustom.classList.add('hidden');
+            }
+        }
+
+        function updateSubCategoryDropdown(selectedVal = '') {
+            const cat = document.getElementById('fieldCategory')?.value;
+            const hr = document.getElementById('fieldHrType')?.value;
+            const subSelect = document.getElementById('fieldSubCategory');
+            const customInput = document.getElementById('fieldSubCategoryCustom');
+            const leaveWrapper = document.getElementById('leaveTypeWrapper');
+            const leaveSelect = document.getElementById('fieldLeaveType');
+            if (!subSelect) return;
+
+            let options = (hr && HR_TYPE_MAP[hr]) ? HR_TYPE_MAP[hr] : (cat && CATEGORY_MAP[cat]) ? CATEGORY_MAP[cat] : Array.from(new Set([...ESTABLISHMENT_SUB_CATEGORIES, ...CHI_LHW_SUB_CATEGORIES]));
+            subSelect.innerHTML = placeholderOption() + options.map(o => `<option value="${o}">${o}</option>`).join('');
+
+            if (selectedVal && selectedVal.startsWith('Leave - ')) {
+                const lt = selectedVal.replace('Leave - ', '').trim();
+                subSelect.value = 'Leave';
+                if (leaveWrapper) leaveWrapper.classList.remove('hidden');
+                if (leaveSelect) { leaveSelect.required = true; leaveSelect.value = lt; }
+                if (customInput) customInput.classList.add('hidden');
+            } else if (selectedVal && options.includes(selectedVal)) {
+                subSelect.value = selectedVal;
+                if (leaveWrapper) leaveWrapper.classList.toggle('hidden', selectedVal !== 'Leave');
+                if (leaveSelect) leaveSelect.required = (selectedVal === 'Leave');
+                if (customInput) customInput.classList.add('hidden');
+            } else {
+                if (leaveWrapper) leaveWrapper.classList.add('hidden');
+                if (leaveSelect) { leaveSelect.required = false; leaveSelect.value = ''; }
+            }
+        }
+
+        function populateFilterDropdowns() {
+            const catEl = document.getElementById('filterCategory');
+            const byEl = document.getElementById('filterAssignedBy');
+            if (catEl) {
+                const curCat = catEl.value;
+                catEl.innerHTML = `<option value="">All Categories</option>` + Object.keys(CATEGORY_MAP).map(c => `<option value="${c}">${c}</option>`).join('');
+                catEl.value = curCat;
+            }
+            if (byEl) {
+                const curBy = byEl.value;
+                byEl.innerHTML = `<option value="">All Assigned By</option>` + ASSIGNED_BY_OPTIONS.map(a => `<option value="${a}">${a}</option>`).join('');
+                byEl.value = curBy;
+            }
+        }
+
+        function isOverdue(task) {
+            if (task.status === 'Completed' || !task.dueDate) return false;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            return new Date(task.dueDate + 'T00:00:00') < today;
+        }
+
+        function getFilteredTasks() {
+            const query = ((document.getElementById('filterSearch')?.value || '') || (document.getElementById('globalSearch')?.value || '')).trim().toLowerCase();
+            const status = document.getElementById('filterStatus')?.value || '';
+            const category = document.getElementById('filterCategory')?.value || '';
+            const priority = document.getElementById('filterPriority')?.value || '';
+            const assignedBy = document.getElementById('filterAssignedBy')?.value || '';
+
+            return tasks.filter(t => {
+                if (activeTab === 'OVERDUE_URGENT') {
+                    if (!isOverdue(t) && t.priority !== 'Urgent') return false;
+                } else if (activeTab !== 'ALL' && t.category !== activeTab) {
+                    return false;
+                }
+                if (status && t.status !== status) return false;
+                if (category && t.category !== category) return false;
+                if (priority && t.priority !== priority) return false;
+                if (assignedBy && t.assignedBy !== assignedBy) return false;
+                if (query) {
+                    const hay = `${t.id} ${t.name} ${t.category} ${t.hrType} ${t.subCategory} ${t.assignedTo} ${t.assignedBy}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tabsContainer');
+            if (!container) return;
+            const counts = {
+                'ALL': tasks.length,
+                'Establishment': tasks.filter(t => t.category === 'Establishment').length,
+                'COW Program': tasks.filter(t => t.category === 'COW Program').length,
+                'BAS (Biometric Attendance System)': tasks.filter(t => t.category === 'BAS (Biometric Attendance System)').length,
+                'OVERDUE_URGENT': tasks.filter(t => isOverdue(t) || t.priority === 'Urgent').length
+            };
+            container.innerHTML = Object.entries(TAB_THEMES).map(([key, theme]) => {
+                const isActive = activeTab === key;
+                return `
+                    <button data-tab-key="${key}" class="w-full flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl border text-xs font-bold transition-all shadow-sm ${isActive ? 'text-white border-transparent shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'}" ${isActive ? `style="background:${theme.hex};"` : ''}>
+                        <span class="flex items-center gap-2 truncate"><i data-lucide="${theme.icon}" class="w-4 h-4 shrink-0"></i><span class="truncate">${theme[currentLang] || theme.en}</span></span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${isActive ? 'bg-white/25 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${counts[key] || 0}</span>
+                    </button>
+                `;
+            }).join('');
+            container.querySelectorAll('button[data-tab-key]').forEach(btn => {
+                btn.addEventListener('click', (e) => { activeTab = e.currentTarget.dataset.tabKey; renderAll(); });
+            });
+            const sbCount = document.getElementById('sidebarTaskCount');
+            if (sbCount) sbCount.textContent = tasks.length;
+        }
+
+        function renderKPIs() {
+            const kpiGrid = document.getElementById('kpiGrid');
+            if (!kpiGrid) return;
+            const total = tasks.length;
+            const todo = tasks.filter(t => t.status === 'To Do').length;
+            const inProg = tasks.filter(t => t.status === 'In Progress').length;
+            const completed = tasks.filter(t => t.status === 'Completed').length;
+            const overdue = tasks.filter(t => isOverdue(t)).length;
+            const rate = total ? Math.round((completed / total) * 100) : 0;
+
+            const cards = [
+                { label: 'Total Tasks', value: total, icon: 'layers', color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-500/15' },
+                { label: 'To Do', value: todo, icon: 'circle-dashed', color: 'text-slate-600 dark:text-slate-300', bg: 'bg-slate-100 dark:bg-slate-800' },
+                { label: 'In Progress', value: inProg, icon: 'clock', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15' },
+                { label: 'Completed', value: completed, icon: 'check-circle-2', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/15' },
+                { label: 'Overdue', value: overdue, icon: 'alert-triangle', color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-500/15' },
+                { label: 'Completion Rate', value: `${rate}%`, icon: 'trending-up', color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-500/15' }
+            ];
+            kpiGrid.innerHTML = cards.map(c => `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between gap-3">
+                    <div><p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${c.label}</p><p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">${c.value}</p></div>
+                    <div class="w-10 h-10 rounded-xl ${c.bg} ${c.color} flex items-center justify-center shrink-0"><i data-lucide="${c.icon}" class="w-5 h-5"></i></div>
+                </div>
+            `).join('');
+        }
+
+        function applyChartFilter(type, value) {
+            const badge = document.getElementById('analyticsActiveFilter');
+            const resetBtn = document.getElementById('resetAnalyticsFilterBtn');
+            if (type === 'status') document.getElementById('filterStatus').value = value;
+            if (type === 'category') document.getElementById('filterCategory').value = value;
+            if (type === 'priority') document.getElementById('filterPriority').value = value;
+            if (type === 'assignee' || type === 'subCategory') document.getElementById('filterSearch').value = value;
+            if (badge) { badge.textContent = `Filtered by ${type}: ${value}`; badge.classList.remove('hidden'); }
+            if (resetBtn) resetBtn.classList.remove('hidden');
+            renderTable();
+            document.getElementById('tasksTableBody')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function getCategoryTaskDefinitions() {
+            const defs = {};
+            Object.entries(CATEGORY_MAP).forEach(([cat, list]) => { defs[cat] = new Set(list); });
+            tasks.forEach(t => {
+                if (t.category && t.subCategory) {
+                    if (!defs[t.category]) defs[t.category] = new Set();
+                    defs[t.category].add(t.subCategory);
+                }
+            });
+            return defs;
+        }
+
+        function renderTaskWiseBreakdown() {
+            const grid = document.getElementById('taskWiseBreakdownGrid');
+            const subtitle = document.getElementById('taskWiseSubtitle');
+            const badge = document.getElementById('taskWiseTotalBadge');
+            if (!grid) return;
+
+            const defs = getCategoryTaskDefinitions();
+            const scopedTasks = (activeTab !== 'ALL' && activeTab !== 'OVERDUE_URGENT') ? tasks.filter(t => t.category === activeTab) : tasks;
+            const categoriesToShow = (activeTab !== 'ALL' && activeTab !== 'OVERDUE_URGENT') ? [activeTab] : Object.keys(defs);
+
+            if (subtitle) subtitle.textContent = 'Live count of every task listed under each category. Click any task to filter.';
+            if (badge) badge.textContent = `${scopedTasks.length} task${scopedTasks.length === 1 ? '' : 's'}`;
+
+            grid.innerHTML = categoriesToShow.map(cat => {
+                const subTasks = Array.from(defs[cat] || []);
+                const catTasks = scopedTasks.filter(t => t.category === cat);
+                const color = TAB_THEMES[cat]?.hex || '#0f766e';
+                const rowsHtml = subTasks.map(sub => {
+                    const count = catTasks.filter(t => (t.subCategory || '').trim() === sub).length;
+                    return `
+                        <button type="button" data-subtask-filter="${sub}" data-subtask-cat="${cat}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 border border-slate-200/70 dark:border-slate-700/70 text-left transition-colors">
+                            <span class="text-[11px] font-medium text-slate-700 dark:text-slate-200 truncate">${sub}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${count > 0 ? 'text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}" ${count > 0 ? `style="background:${color};"` : ''}>${count}</span>
+                        </button>
+                    `;
+                }).join('');
+                return `
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden shadow-sm">
+                        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-white" style="background:${color};">
+                            <span class="text-xs font-extrabold truncate">${cat}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/25 text-white shrink-0">${catTasks.length}</span>
+                        </div>
+                        <div class="p-3 space-y-1.5 max-h-56 overflow-y-auto pr-1">${rowsHtml || '<p class="text-[11px] text-slate-400">No tasks defined</p>'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('button[data-subtask-filter]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const cat = e.currentTarget.dataset.subtaskCat;
+                    const sub = e.currentTarget.dataset.subtaskFilter;
+                    if (cat) document.getElementById('filterCategory').value = cat;
+                    applyChartFilter('subCategory', sub);
+                });
+            });
+        }
+
+        function renderCharts() {
+            if (typeof Chart === 'undefined') return;
+            Object.values(chartInstances).forEach(ch => ch && ch.destroy());
+            chartInstances = {};
+
+            const statusEl = document.getElementById('statusChart');
+            const categoryEl = document.getElementById('categoryChart');
+            const workloadEl = document.getElementById('workloadChart');
+            const priorityEl = document.getElementById('priorityChart');
+            if (!statusEl || !categoryEl || !workloadEl || !priorityEl) return;
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#334155';
+            const gridColor = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(15,23,42,0.08)';
+
+            const statuses = ['To Do', 'In Progress', 'Completed'];
+            chartInstances.status = new Chart(statusEl, {
+                type: 'doughnut',
+                data: { labels: statuses, datasets: [{ data: statuses.map(s => tasks.filter(t => t.status === s).length), backgroundColor: ['#64748b', '#f59e0b', '#10b981'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12 } } } }
+            });
+
+            const cats = Object.keys(CATEGORY_MAP);
+            chartInstances.category = new Chart(categoryEl, {
+                type: 'bar',
+                data: {
+                    labels: cats.map(c => c.split(' (')[0]),
+                    datasets: [
+                        { label: 'Active', data: cats.map(c => tasks.filter(t => t.category === c && t.status !== 'Completed').length), backgroundColor: '#6366f1', borderRadius: 6 },
+                        { label: 'Completed', data: cats.map(c => tasks.filter(t => t.category === c && t.status === 'Completed').length), backgroundColor: '#10b981', borderRadius: 6 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { color: textColor }, grid: { display: false } }, y: { stacked: true, ticks: { color: textColor }, grid: { color: gridColor } } }, plugins: { legend: { labels: { color: textColor } } } }
+            });
+
+            const members = getAssignedToOptions();
+            chartInstances.workload = new Chart(workloadEl, {
+                type: 'bar',
+                data: {
+                    labels: members.map(m => m.replace('Mr. ', '')),
+                    datasets: [
+                        { label: 'Active', data: members.map(m => tasks.filter(t => t.assignedTo === m && t.status !== 'Completed').length), backgroundColor: '#8b5cf6', borderRadius: 6 },
+                        { label: 'Completed', data: members.map(m => tasks.filter(t => t.assignedTo === m && t.status === 'Completed').length), backgroundColor: '#0d9488', borderRadius: 6 }
+                    ]
+                },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { color: textColor }, grid: { color: gridColor } }, y: { stacked: true, ticks: { color: textColor }, grid: { display: false } } }, plugins: { legend: { labels: { color: textColor } } } }
+            });
+
+            const priorities = ['Urgent', 'High', 'Medium', 'Low'];
+            chartInstances.priority = new Chart(priorityEl, {
+                type: 'pie',
+                data: { labels: priorities, datasets: [{ data: priorities.map(p => tasks.filter(t => t.priority === p).length), backgroundColor: ['#ef4444', '#f97316', '#eab308', '#3b82f6'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12 } } } }
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tasksTableBody');
+            const badge = document.getElementById('tableCountBadge');
+            if (!tbody) return;
+            const rows = getFilteredTasks();
+            if (badge) badge.textContent = `${rows.length} task${rows.length === 1 ? '' : 's'}`;
+
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">No tasks match the current filters.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(t => {
+                const overdue = isOverdue(t);
+                const pct = t.status === 'Completed' ? 100 : t.status === 'In Progress' ? 50 : 10;
+                const barColor = t.status === 'Completed' ? 'bg-emerald-500' : t.status === 'In Progress' ? 'bg-amber-500' : 'bg-slate-400';
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td class="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${t.id}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${t.name}</td>
+                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300">${t.category} <span class="text-slate-400">/</span> ${t.subCategory || '-'}</td>
+                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">${t.assignedBy}</td>
+                        <td class="py-3 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">${t.assignedTo}</td>
+                        <td class="py-3 px-4 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${t.priority}</span></td>
+                        <td class="py-3 px-4 whitespace-nowrap ${overdue ? 'text-rose-600 font-bold' : 'text-slate-600 dark:text-slate-300'}">${t.dueDate}</td>
+                        <td class="py-3 px-4 min-w-[140px]">
+                            <select data-status-id="${t.id}" class="form-control px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold w-full">
+                                <option value="To Do" ${t.status === 'To Do' ? 'selected' : ''}>To Do</option>
+                                <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                                <option value="Completed" ${t.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                            </select>
+                            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mt-1 overflow-hidden"><div class="h-full ${barColor}" style="width:${pct}%"></div></div>
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1">
+                                <button data-transfer-task="${t.id}" class="inline-flex flex-col items-center justify-center px-2 py-1 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 transition-colors" title="Transfer Task">
+                                    <span class="text-[9px] font-extrabold leading-none mb-0.5">Transfer Task</span>
+                                    <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                                </button>
+                                <button data-edit-task="${t.id}" class="p-1.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                <button data-del-task="${t.id}" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('select[data-status-id]').forEach(sel => {
+                sel.addEventListener('change', (e) => {
+                    const id = e.currentTarget.dataset.statusId;
+                    const task = tasks.find(x => x.id === id);
+                    if (!task) return;
+                    task.status = e.currentTarget.value;
+                    saveState();
+                    renderAll();
+                    showToast(`Task ${id} updated to ${task.status}.`);
+                });
+            });
+            tbody.querySelectorAll('button[data-transfer-task]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const item = tasks.find(x => x.id === e.currentTarget.dataset.transferTask);
+                    if (item) openTransferModal(item);
+                });
+            });
+            tbody.querySelectorAll('button[data-edit-task]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const item = tasks.find(x => x.id === e.currentTarget.dataset.editTask);
+                    if (item) openTaskModal(item);
+                });
+            });
+            tbody.querySelectorAll('button[data-del-task]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.dataset.delTask;
+                    tasks = tasks.filter(x => x.id !== id);
+                    saveState();
+                    renderAll();
+                    showToast(`Task ${id} deleted.`);
+                });
+            });
+            lucide.createIcons();
+        }
+
+        function renderAll() {
+            populateFilterDropdowns();
+            renderTabs();
+            renderKPIs();
+            renderTaskWiseBreakdown();
+            renderCharts();
+            renderTable();
+            renderTeamChat();
+            lucide.createIcons();
+        }
+
+        function renderManageUsersTable() {
+            const tbody = document.getElementById('manageUsersTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = users.map(u => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="py-2.5 px-4 font-semibold text-slate-900 dark:text-white">${u.name}</td>
+                    <td class="py-2.5 px-4 text-slate-600 dark:text-slate-300">${u.designation || '-'}</td>
+                    <td class="py-2.5 px-4 font-mono text-slate-600 dark:text-slate-300">${u.username}</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'Admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}">${u.role}</span></td>
+                    <td class="py-2.5 px-4 text-right">
+                        <button data-edit-user="${u.username}" class="p-1.5 rounded-lg hover:bg-indigo-50 text-indigo-600"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        ${u.username === 'admin' ? '<span class="text-[10px] text-slate-400 px-1">Protected</span>' : `<button data-del-user="${u.username}" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`}
+                    </td>
+                </tr>
+            `).join('');
+            tbody.querySelectorAll('button[data-edit-user]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const emp = users.find(x => x.username === e.currentTarget.dataset.editUser);
+                    if (!emp) return;
+                    document.getElementById('editingUserOriginalUsername').value = emp.username;
+                    document.getElementById('userFormHeading').textContent = `Edit Employee — ${emp.name}`;
+                    document.getElementById('cancelEditUserBtn').classList.remove('hidden');
+                    document.getElementById('newEmpName').value = emp.name || '';
+                    document.getElementById('newEmpDesignation').value = emp.designation || '';
+                    document.getElementById('newEmpUsername').value = emp.username || '';
+                    document.getElementById('newEmpPassword').value = emp.password || '';
+                    document.getElementById('newEmpRole').value = emp.role || 'Member';
+                    document.getElementById('submitUserFormBtn').innerHTML = '<i data-lucide="save" class="w-3.5 h-3.5"></i><span>Update Employee</span>';
+                    lucide.createIcons();
+                });
+            });
+            tbody.querySelectorAll('button[data-del-user]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const uname = e.currentTarget.dataset.delUser;
+                    if (currentUser && currentUser.username === uname) return showToast('Cannot delete active user.');
+                    users = users.filter(x => x.username !== uname);
+                    saveState(); renderManageUsersTable(); renderAll(); showToast(`Employee "${uname}" deleted.`);
+                });
+            });
+            lucide.createIcons();
+        }
+
+        function generateTaskId() {
+            const nums = tasks.map(t => parseInt((t.id || '').replace('TSK-', ''), 10)).filter(n => !isNaN(n));
+            return `TSK-${nums.length ? Math.max(...nums) + 1 : 1001}`;
+        }
+
+        function resetTaskForm(keepId) {
+            document.getElementById('taskForm').reset();
+            document.getElementById('fieldTaskId').value = keepId;
+            document.getElementById('fieldDueDate').value = offsetDate(1);
+            document.getElementById('fieldDueTime').value = '17:00';
+            document.getElementById('fieldHrTypeCustom').classList.add('hidden');
+            document.getElementById('fieldSubCategoryCustom').classList.add('hidden');
+            const lw = document.getElementById('leaveTypeWrapper');
+            const ls = document.getElementById('fieldLeaveType');
+            if (lw) lw.classList.add('hidden');
+            if (ls) { ls.required = false; ls.value = ''; }
+            updateSubCategoryDropdown();
+        }
+
+        function resetUserFormMode() {
+            document.getElementById('addUserForm').reset();
+            document.getElementById('editingUserOriginalUsername').value = '';
+            document.getElementById('userFormHeading').textContent = 'Add New Employee';
+            document.getElementById('cancelEditUserBtn').classList.add('hidden');
+            document.getElementById('submitUserFormBtn').innerHTML = '<i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Add Employee</span>';
+            lucide.createIcons();
+        }
+
+        function populateTaskModalDropdowns() {
+            document.getElementById('fieldCategory').innerHTML = placeholderOption() + Object.keys(CATEGORY_MAP).map(c => `<option value="${c}">${c}</option>`).join('');
+            updateHrTypeDropdown();
+            document.getElementById('fieldAssignedBy').innerHTML = placeholderOption() + ASSIGNED_BY_OPTIONS.map(a => `<option value="${a}">${a}</option>`).join('');
+            document.getElementById('fieldAssignedTo').innerHTML = placeholderOption() + getAssignedToOptions().map(a => `<option value="${a}">${a}</option>`).join('');
+            document.getElementById('fieldSubmittedTo').innerHTML = placeholderOption() + SUBMITTED_TO_OPTIONS.map(a => `<option value="${a}">${a}</option>`).join('');
+            updateSubCategoryDropdown();
+        }
+
+        function openTaskModal(item = null) {
+            populateTaskModalDropdowns();
+            if (item) {
+                document.getElementById('taskModalTitle').textContent = `Edit Task — ${item.id}`;
+                document.getElementById('editingTaskId').value = item.id;
+                document.getElementById('fieldTaskId').value = item.id;
+                document.getElementById('fieldName').value = item.name;
+                document.getElementById('fieldCategory').value = item.category;
+                updateHrTypeDropdown(item.hrType);
+                updateSubCategoryDropdown(item.subCategory);
+                document.getElementById('fieldAssignedBy').value = item.assignedBy;
+                document.getElementById('fieldAssignedTo').value = item.assignedTo;
+                document.getElementById('fieldSubmittedTo').value = item.submittedTo;
+                document.getElementById('fieldPriority').value = item.priority;
+                document.getElementById('fieldDueDate').value = item.dueDate;
+                document.getElementById('fieldDueTime').value = item.dueTime || '17:00';
+                document.getElementById('fieldNotes').value = item.notes || '';
+            } else {
+                document.getElementById('taskModalTitle').textContent = 'Add New Task';
+                document.getElementById('editingTaskId').value = '';
+                resetTaskForm(generateTaskId());
+            }
+            document.getElementById('taskModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function exportCsv() {
+            const rows = getFilteredTasks();
+            const headers = ['Task ID', 'Task Title', 'Category', 'HR Type', 'Task', 'Assigned By', 'Assigned To', 'Priority', 'Due Date', 'Status'];
+            const csv = [headers.join(','), ...rows.map(r => [r.id, r.name, r.category, r.hrType, r.subCategory, r.assignedBy, r.assignedTo, r.priority, r.dueDate, r.status].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `IRMNCH_Tasks_${new Date().toISOString().split('T')[0]}.csv`; a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV exported!');
+        }
+
+        function toggleTheme() { document.documentElement.classList.toggle('dark'); if (currentUser) renderAll(); }
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ur' : 'en';
+            document.documentElement.dir = currentLang === 'ur' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-i18n]').forEach(el => { if (I18N[currentLang][el.dataset.i18n]) el.textContent = I18N[currentLang][el.dataset.i18n]; });
+            if (currentUser) renderAll();
+        }
+        function toggleSidebar(open) {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+            document.getElementById('sidebarBackdrop').classList.toggle('hidden', !open);
+        }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+        }
+
+        function enterApp(user) {
+            currentUser = user;
+            document.getElementById('loginGate').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            document.getElementById('userDisplayName').textContent = user.name;
+            document.getElementById('userRoleBadge').textContent = user.role;
+            document.getElementById('bannerUserName').textContent = user.name;
+            document.getElementById('bannerUserRole').textContent = user.role;
+            document.getElementById('sidebarAvatar').textContent = user.name.charAt(0).toUpperCase();
+            renderAll(); renderNotifications();
+        }
+
+        function bindEvents() {
+            document.getElementById('loginForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const u = document.getElementById('loginUsername').value.trim().toLowerCase();
+                const p = document.getElementById('loginPassword').value;
+                const found = users.find(x => x.username.toLowerCase() === u && x.password === p);
+                if (found) enterApp(found);
+                else { document.getElementById('loginError').textContent = 'Invalid credentials.'; document.getElementById('loginError').classList.remove('hidden'); }
+            });
+
+            document.getElementById('navManageUsersBtn').addEventListener('click', () => { toggleSidebar(false); renderManageUsersTable(); document.getElementById('manageUsersModal').classList.remove('hidden'); });
+            document.getElementById('closeManageUsersBtn').addEventListener('click', () => { resetUserFormMode(); document.getElementById('manageUsersModal').classList.add('hidden'); });
+            document.getElementById('closeManageUsersFooterBtn').addEventListener('click', () => { resetUserFormMode(); document.getElementById('manageUsersModal').classList.add('hidden'); });
+            document.getElementById('refreshUserFormBtn').addEventListener('click', () => { resetUserFormMode(); showToast('Form refreshed.'); });
+            document.getElementById('refreshManageUsersBtn').addEventListener('click', () => { resetUserFormMode(); renderManageUsersTable(); showToast('Users refreshed.'); });
+            document.getElementById('cancelEditUserBtn').addEventListener('click', resetUserFormMode);
+
+            document.getElementById('addUserForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const orig = document.getElementById('editingUserOriginalUsername').value.trim().toLowerCase();
+                const name = document.getElementById('newEmpName').value.trim();
+                const designation = document.getElementById('newEmpDesignation').value.trim();
+                const username = document.getElementById('newEmpUsername').value.trim().toLowerCase();
+                const password = document.getElementById('newEmpPassword').value;
+                const role = document.getElementById('newEmpRole').value;
+                if (orig) {
+                    const idx = users.findIndex(u => u.username.toLowerCase() === orig);
+                    if (idx !== -1) users[idx] = { username: orig === 'admin' ? 'admin' : username, password, name, designation, role: orig === 'admin' ? 'Admin' : role };
+                } else {
+                    if (users.some(u => u.username.toLowerCase() === username)) return showToast('Username exists.');
+                    users.push({ username, password, name, designation, role });
+                }
+                saveState(); resetUserFormMode(); renderManageUsersTable(); renderAll(); showToast('Saved!');
+            });
+
+            document.getElementById('loginThemeBtn').addEventListener('click', toggleTheme);
+            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+            document.getElementById('loginLangBtn').addEventListener('click', toggleLanguage);
+            document.getElementById('langToggleBtn').addEventListener('click', toggleLanguage);
+            document.getElementById('openSidebarBtn').addEventListener('click', () => toggleSidebar(true));
+            document.getElementById('closeSidebarBtn').addEventListener('click', () => toggleSidebar(false));
+            document.getElementById('sidebarBackdrop').addEventListener('click', () => toggleSidebar(false));
+
+            document.getElementById('headerAddBtn').addEventListener('click', () => openTaskModal());
+            document.getElementById('closeTaskModalBtn').addEventListener('click', () => document.getElementById('taskModal').classList.add('hidden'));
+            document.getElementById('cancelTaskModalBtn').addEventListener('click', () => document.getElementById('taskModal').classList.add('hidden'));
+            document.getElementById('refreshTaskFormBtn').addEventListener('click', () => resetTaskForm(document.getElementById('editingTaskId').value || generateTaskId()));
+
+            document.getElementById('fieldCategory').addEventListener('change', () => { updateHrTypeDropdown(); updateSubCategoryDropdown(); });
+            document.getElementById('fieldHrType').addEventListener('change', (e) => {
+                const c = document.getElementById('fieldHrTypeCustom');
+                c.classList.toggle('hidden', e.target.value !== 'Other');
+                updateSubCategoryDropdown();
+            });
+            document.getElementById('fieldSubCategory').addEventListener('change', (e) => {
+                const val = e.target.value;
+                const customInput = document.getElementById('fieldSubCategoryCustom');
+                const leaveWrapper = document.getElementById('leaveTypeWrapper');
+                const leaveSelect = document.getElementById('fieldLeaveType');
+                if (customInput) customInput.classList.toggle('hidden', val !== 'Others');
+                if (leaveWrapper) leaveWrapper.classList.toggle('hidden', val !== 'Leave');
+                if (leaveSelect) {
+                    leaveSelect.required = (val === 'Leave');
+                    if (val !== 'Leave') leaveSelect.value = '';
+                }
+            });
+
+            document.getElementById('taskForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const editId = document.getElementById('editingTaskId').value;
+                const hrVal = document.getElementById('fieldHrType').value === 'Other' ? document.getElementById('fieldHrTypeCustom').value.trim() : document.getElementById('fieldHrType').value;
+                const rawSub = document.getElementById('fieldSubCategory').value;
+                const leaveTypeVal = document.getElementById('fieldLeaveType')?.value || '';
+                const subVal = rawSub === 'Leave' && leaveTypeVal
+                    ? `Leave - ${leaveTypeVal}`
+                    : (rawSub === 'Others' && document.getElementById('fieldSubCategoryCustom').value.trim() ? document.getElementById('fieldSubCategoryCustom').value.trim() : rawSub);
+                const payload = {
+                    id: document.getElementById('fieldTaskId').value,
+                    name: document.getElementById('fieldName').value.trim(),
+                    category: document.getElementById('fieldCategory').value,
+                    hrType: hrVal,
+                    subCategory: subVal,
+                    assignedBy: document.getElementById('fieldAssignedBy').value,
+                    assignedTo: document.getElementById('fieldAssignedTo').value,
+                    submittedTo: document.getElementById('fieldSubmittedTo').value,
+                    priority: document.getElementById('fieldPriority').value,
+                    dueDate: document.getElementById('fieldDueDate').value,
+                    dueTime: document.getElementById('fieldDueTime').value || '17:00',
+                    notes: document.getElementById('fieldNotes').value.trim()
+                };
+                if (editId) {
+                    const idx = tasks.findIndex(x => x.id === editId);
+                    if (idx !== -1) tasks[idx] = { ...tasks[idx], ...payload };
+                } else {
+                    tasks.unshift({ ...payload, status: 'To Do', history: [] });
+                    notifications.unshift({ id: 'NTF-' + Date.now(), taskId: payload.id, to: payload.assignedTo, title: `New Task: ${payload.name}`, message: `${currentUser.name} assigned ${payload.id} to ${payload.assignedTo}.`, time: new Date().toLocaleString(), read: false });
+                    showAssignmentPopup(payload, false);
+                }
+                saveState(); document.getElementById('taskModal').classList.add('hidden'); renderAll(); renderNotifications();
+            });
+
+            document.getElementById('navDashboardBtn').addEventListener('click', () => { toggleSidebar(false); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            document.getElementById('navAllTasksBtn').addEventListener('click', () => { toggleSidebar(false); document.getElementById('tasksTableBody').scrollIntoView({ behavior: 'smooth' }); });
+            document.getElementById('navAnalyticsBtn').addEventListener('click', () => { toggleSidebar(false); document.getElementById('analyticsSection').scrollIntoView({ behavior: 'smooth' }); });
+            document.getElementById('navTeamChatBtn').addEventListener('click', () => { toggleSidebar(false); renderTeamChat(); document.getElementById('teamChatModal').classList.remove('hidden'); lucide.createIcons(); });
+            document.getElementById('headerChatBtn').addEventListener('click', () => { renderTeamChat(); document.getElementById('teamChatModal').classList.remove('hidden'); lucide.createIcons(); });
+            document.getElementById('closeTeamChatBtn').addEventListener('click', () => document.getElementById('teamChatModal').classList.add('hidden'));
+            document.getElementById('closeTeamChatFooterBtn').addEventListener('click', () => document.getElementById('teamChatModal').classList.add('hidden'));
+            document.getElementById('refreshTeamChatBtn').addEventListener('click', () => { renderTeamChat(); showToast('Chat refreshed.'); });
+            document.getElementById('chatRecipientSelect')?.addEventListener('change', renderTeamChat);
+            document.getElementById('teamChatForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('chatMessageInput');
+                const text = input.value.trim();
+                if (!text) return;
+                const taskId = document.getElementById('chatTaskRef').value;
+                const recipient = document.getElementById('chatRecipientSelect')?.value || 'GROUP';
+                teamMessages.push({
+                    id: 'MSG-' + Date.now(),
+                    sender: currentUser ? currentUser.name : 'Member',
+                    recipient,
+                    taskId,
+                    text,
+                    time: new Date().toLocaleString()
+                });
+                saveState();
+                input.value = '';
+                renderTeamChat();
+            });
+            document.getElementById('closeTransferModalBtn').addEventListener('click', () => document.getElementById('transferTaskModal').classList.add('hidden'));
+            document.getElementById('cancelTransferModalBtn').addEventListener('click', () => document.getElementById('transferTaskModal').classList.add('hidden'));
+            document.getElementById('transferTaskForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const taskId = document.getElementById('transferTaskId').value;
+                const newAssignee = document.getElementById('transferToSelect').value;
+                const preset = document.getElementById('transferReasonPreset').value;
+                const notes = document.getElementById('transferReasonNotes').value.trim();
+                const task = tasks.find(t => t.id === taskId);
+                if (!task || !newAssignee) return;
+                const prevAssignee = task.assignedTo;
+                task.assignedTo = newAssignee;
+                const reasonText = notes ? `${preset} — ${notes}` : preset;
+                if (!Array.isArray(task.history)) task.history = [];
+                task.history.unshift({
+                    time: new Date().toLocaleString(),
+                    by: currentUser ? currentUser.name : 'Member',
+                    text: `Transferred from ${prevAssignee} to ${newAssignee} (${reasonText}).`
+                });
+                notifications.unshift({
+                    id: 'NTF-' + Date.now(),
+                    taskId: task.id,
+                    to: newAssignee,
+                    title: `Task Transferred: ${task.name}`,
+                    message: `${prevAssignee} transferred ${task.id} to ${newAssignee}. Reason: ${reasonText}`,
+                    time: new Date().toLocaleString(),
+                    read: false
+                });
+                saveState();
+                document.getElementById('transferTaskModal').classList.add('hidden');
+                renderAll();
+                renderNotifications();
+                showAssignmentPopup(task, true);
+                showToast(`${task.id} transferred to ${newAssignee}.`);
+            });
+            document.getElementById('navChangePasswordBtn').addEventListener('click', () => { toggleSidebar(false); document.getElementById('passwordModal').classList.remove('hidden'); });
+            document.getElementById('navResetSampleBtn').addEventListener('click', () => { toggleSidebar(false); tasks = defaultTasks(); saveState(); renderAll(); showToast('Reset to 12 sample tasks.'); });
+            document.getElementById('navLogoutBtn').addEventListener('click', () => { toggleSidebar(false); currentUser = null; document.getElementById('appShell').classList.add('hidden'); document.getElementById('loginGate').classList.remove('hidden'); });
+            document.getElementById('changePasswordBtn')?.addEventListener('click', () => document.getElementById('passwordModal').classList.remove('hidden'));
+            document.getElementById('closePasswordModalBtn').addEventListener('click', () => document.getElementById('passwordModal').classList.add('hidden'));
+            document.getElementById('passwordForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const u = users.find(x => x.username === currentUser.username);
+                if (u) u.password = document.getElementById('newPasswordInput').value;
+                saveState(); document.getElementById('passwordModal').classList.add('hidden'); showToast('Password updated!');
+            });
+            document.getElementById('logoutBtn')?.addEventListener('click', () => { currentUser = null; document.getElementById('appShell').classList.add('hidden'); document.getElementById('loginGate').classList.remove('hidden'); });
+
+            ['globalSearch', 'filterSearch', 'filterStatus', 'filterCategory', 'filterPriority', 'filterAssignedBy'].forEach(id => {
+                document.getElementById(id).addEventListener('input', renderTable);
+                document.getElementById(id).addEventListener('change', renderTable);
+            });
+            document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+                ['globalSearch', 'filterSearch', 'filterStatus', 'filterCategory', 'filterPriority', 'filterAssignedBy'].forEach(id => { document.getElementById(id).value = ''; });
+                document.getElementById('analyticsActiveFilter')?.classList.add('hidden');
+                document.getElementById('resetAnalyticsFilterBtn')?.classList.add('hidden');
+                renderTable();
+            });
+            document.getElementById('resetAnalyticsFilterBtn')?.addEventListener('click', () => document.getElementById('clearFiltersBtn').click());
+            document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+            document.getElementById('filterExportCsvBtn').addEventListener('click', exportCsv);
+
+            document.getElementById('notifBellBtn')?.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('notifPanel')?.classList.toggle('hidden'); renderNotifications(); });
+            document.getElementById('markAllReadBtn')?.addEventListener('click', () => { notifications.forEach(n => { n.read = true; }); saveState(); renderNotifications(); });
+            document.getElementById('closeAssignPopupBtn')?.addEventListener('click', () => document.getElementById('assignmentPopup')?.classList.add('hidden'));
+            document.addEventListener('click', (e) => {
+                const panel = document.getElementById('notifPanel');
+                if (panel && !panel.contains(e.target) && !document.getElementById('notifBellBtn')?.contains(e.target)) panel.classList.add('hidden');
+            });
+        }
+
+        window.onload = function () {
+            lucide.createIcons();
+            bindEvents();
+            setInterval(() => {
+                const el = document.getElementById('liveClock');
+                if (el) el.textContent = new Date().toLocaleString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
